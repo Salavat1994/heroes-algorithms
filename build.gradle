@@ -1,0 +1,37 @@
+plugins {
+    id 'java'
+}
+
+sourceSets {
+    main.java.srcDirs = ['src']
+    scenarios {
+        java.srcDirs = ['test']
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+
+configurations {
+    scenariosImplementation.extendsFrom implementation
+}
+
+dependencies {
+    implementation files('libs/heroes_task_lib-1.0-SNAPSHOT.jar')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+jar {
+    archiveFileName = 'obf.jar'
+}
+
+tasks.register('checkAlgorithms', JavaExec) {
+    dependsOn scenariosClasses
+    classpath = sourceSets.scenarios.runtimeClasspath
+    mainClass = 'HeroesTest'
+}
+
+test.dependsOn checkAlgorithms
